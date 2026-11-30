@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Biglietteria · Il Circo degli Scarti</title>
+<style>
+:root{
+  --ink:#1D1D1F; --muted:#6E6E73; --line:#E5E5EA; --soft:#F5F5F7; --blue:#0071E3;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+a{color:#0066CC}
+
+/* Accesso */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--soft)}
+.login form{width:100%;max-width:380px;background:#fff;border-radius:20px;padding:32px 28px;box-shadow:0 10px 40px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:14px}
+.login h1{margin:0;font-size:24px;letter-spacing:-.01em}
+.login p{margin:0;color:var(--muted);font-size:14px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.field input{border:1px solid #D2D2D7;border-radius:10px;padding:12px;font-size:16px;color:var(--ink);background:#fff}
+.field input:focus{outline:3px solid rgba(0,113,227,.25);border-color:var(--blue)}
+.btn-primary{min-height:46px;border:0;border-radius:11px;background:var(--blue);color:#fff;font-weight:600;font-size:15px}
+.btn-primary:disabled{opacity:.6}
+.err{color:#B3261E;font-size:14px;min-height:18px}
+
+/* Struttura */
+.app{display:flex;min-height:100vh}
+.side{width:250px;flex:none;background:var(--soft);border-right:1px solid var(--line);padding:22px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{font-size:15px;font-weight:700;padding:0 10px 18px}
+.side h3{margin:0;font-size:11px;font-weight:600;color:var(--muted);padding:16px 10px 6px;letter-spacing:.02em}
+.nav{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:10px;min-height:44px;font-size:14px}
+.nav:hover{background:#ECECF0}
+.nav.on{background:#E3E3E8;font-weight:600}
+.side-foot{margin-top:auto;padding:16px 10px 0;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--muted)}
+.sync{display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:#34C759;flex:none}
+.sync.saving .dot{background:#FF9F0A}
+.sync.error .dot{background:#FF3B30}
+.linkbtn{border:0;background:none;padding:0;color:#0066CC;font-size:13px;text-align:left}
+
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px);z-index:5}
+.top h1{margin:0;font-size:22px;letter-spacing:-.01em}
+.top .when{font-size:14px;color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{display:flex;align-items:center;gap:8px;background:#F2F2F7;border-radius:9px;padding:0 12px;min-height:40px;color:var(--muted)}
+.search input{border:0;background:transparent;outline:none;width:200px;font-size:14px;color:var(--ink)}
+.btn-link{display:inline-flex;align-items:center;min-height:40px;border-radius:9px;background:var(--blue);color:#fff;font-size:14px;font-weight:500;padding:0 16px;text-decoration:none}
+.demo{background:#FFF8D6;color:#5C4600;font-size:13px;padding:8px 28px;border-bottom:1px solid #F3E3A0}
+
+.content{padding:24px 28px 40px;display:flex;flex-direction:column;gap:22px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stat{background:var(--soft);border-radius:14px;padding:16px 18px}
+.stat .l{font-size:13px;color:var(--muted)}
+.stat .v{font-size:30px;font-weight:700;letter-spacing:-.02em}
+.stat .v small{font-size:16px;font-weight:500;color:var(--muted)}
+
+.work{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.card{border:1px solid var(--line);border-radius:16px;padding:22px}
+.mapcard{flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:18px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:999px;padding:6px 14px 6px 8px;font-size:13px}
+.sw{width:16px;height:16px;border-radius:5px;border:1px solid;flex:none}
+.stage{display:flex;flex-direction:column;align-items:center;gap:6px}
+.stage div{width:100%;max-width:620px;height:6px;border-radius:999px;background:var(--ink)}
+.stage span{font-size:11px;font-weight:600;letter-spacing:.25em;color:var(--muted)}
+.mapwrap{max-width:100%;overflow-x:auto;padding:4px 2px}
+.map{display:flex;flex-direction:column;gap:6px;width:max-content;margin:0 auto}
+.row{display:flex;align-items:center;gap:6px}
+.row b{width:22px;font-size:13px;color:var(--muted)}
+.seat{width:44px;height:44px;padding:0;border-radius:10px;border:1px solid;font-size:13px;font-weight:600;transition:transform .08s,opacity .15s}
+.seat:hover{transform:translateY(-1px)}
+.seat.sel{outline:3px solid var(--ink);outline-offset:2px}
+.seat.dim{opacity:.22}
+.seat.match{outline:3px solid var(--blue);outline-offset:2px}
+.hint{text-align:center;font-size:13px;color:var(--muted)}
+
+.panel{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.panel h2{margin:0;font-size:26px;letter-spacing:-.01em}
+.ptitle{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ptitle span{font-size:13px;color:var(--muted)}
+.q{font-size:13px;font-weight:600;color:var(--muted)}
+.states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.state{min-height:48px;border-radius:12px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;padding:0 12px;background:#fff;border:1px solid var(--line)}
+.state.on{border:2px solid var(--ink)}
+.group{background:var(--soft);border-radius:12px;display:flex;flex-direction:column}
+.group label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 8px 6px 14px;min-height:50px;font-size:14px;border-bottom:1px solid var(--line);color:var(--muted)}
+.group label:last-child{border-bottom:0}
+.group input{flex:1;min-width:0;max-width:220px;text-align:right;border:0;background:transparent;padding:8px 6px;font-size:15px;font-weight:500;color:var(--ink);border-radius:8px}
+.group input:focus{outline:none;background:#fff;box-shadow:0 0 0 2px rgba(0,113,227,.35)}
+.seg{display:flex;gap:2px;background:#E3E3E8;border-radius:9px;padding:2px}
+.seg button{min-height:36px;min-width:64px;border:0;border-radius:7px;background:transparent;font-size:13px;font-weight:500}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.warn{font-size:13px;color:#8A5A00;background:#FFF4D6;border-radius:10px;padding:8px 12px}
+.empty{color:var(--muted);font-size:15px;line-height:1.5}
+
+.notes-h{display:flex;align-items:center;justify-content:space-between}
+.notes-h h2{margin:0;font-size:17px}
+.notes{display:flex;flex-wrap:wrap;gap:14px}
+.note{width:210px;min-height:130px;border-radius:14px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.note textarea{flex:1;min-height:90px;border:0;background:transparent;resize:vertical;font:inherit;font-size:14px;line-height:1.45;color:var(--ink);outline:none}
+.note-tools{display:flex;justify-content:space-between;align-items:center}
+.colors{display:flex;gap:6px}
+.colors button{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.15);padding:0}
+.del{border:0;background:none;color:var(--muted);font-size:13px;padding:4px}
+.addnote{width:210px;min-height:130px;border-radius:14px;border:1.5px dashed #C7C7CC;background:#fff;color:#0066CC;font-size:14px;font-weight:500}
+
+.actors{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.actor{display:flex;flex-direction:column;gap:14px}
+.actor h3{margin:0;font-size:18px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nums .l{font-size:12px;color:var(--muted)}
+.nums .v{font-size:24px;font-weight:700}
+.places{font-size:13px;color:var(--muted);line-height:1.5}
+.view-h h2{margin:0;font-size:26px;letter-spacing:-.01em}
+.view-h p{margin:4px 0 0;color:var(--muted);font-size:14px}
+
+@media (max-width:900px){
+  .app{flex-direction:column}
+  .side{width:auto;height:auto;position:static;flex-direction:row;flex-wrap:wrap;gap:4px;padding:12px;border-right:0;border-bottom:1px solid var(--line)}
+  .brand{width:100%;padding:4px 6px 8px}
+  .side h3{display:none}
+  .nav{width:auto}
+  .side-foot{width:100%;margin-top:6px;flex-direction:row;justify-content:space-between;padding:6px}
+  .top{position:static;padding:14px 16px}
+  .search input{width:140px}
+  .content{padding:16px 14px 32px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card{padding:16px}
+  .note,.addnote{width:calc(50% - 7px)}
+  .demo{padding:8px 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- Accesso -->
+<div class="login" id="login">
+  <form id="loginForm" autocomplete="on">
+    <h1>Biglietteria</h1>
+    <p>Il Circo degli Scarti</p>
+    <label class="field">Il tuo nome
+      <input id="loginUser" name="username" autocomplete="username" required placeholder="es. Alice">
+    </label>
+    <label class="field">Password
+      <input id="loginPw" name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <div class="err" id="loginErr" role="alert"></div>
+    <button class="btn-primary" id="loginBtn" type="submit">Entra</button>
+  </form>
+</div>
+
+<!-- App -->
+<div class="app" id="app" hidden>
+  <nav class="side" aria-label="Menu">
+    <div class="brand">Il Circo degli Scarti</div>
+    <h3>SERATE</h3>
+    <div id="serate" style="display:contents"></div>
+    <h3>VISTE</h3>
+    <button class="nav" data-view="sala" type="button">Sala e biglietti</button>
+    <button class="nav" data-view="attori" type="button">Spettatori per attore</button>
+    <div class="side-foot">
+      <div class="sync" id="sync"><span class="dot"></span><span id="syncText">Aggiornato</span></div>
+      <div><span id="whoami"></span> · <button class="linkbtn" id="logout" type="button">Esci</button></div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="demo" id="demoBar" hidden>Modalità prova: i dati restano solo su questo computer. Collega il foglio Google per condividerli (vedi istruzioni).</div>
+    <header class="top">
+      <div>
+        <h1 id="titolo">Il Circo degli Scarti</h1>
+        <div class="when" id="quando"></div>
+      </div>
+      <div class="tools">
+        <label class="search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input id="q" type="search" placeholder="Cerca un nome o un posto" aria-label="Cerca un nome o un posto">
+        </label>
+        <a class="btn-link" id="sheetLink" target="_blank" rel="noopener" hidden>Apri foglio condiviso</a>
+      </div>
+    </header>
+
+    <section class="content" id="viewSala">
+      <div class="stats">
+        <div class="stat"><div class="l">Soldi incassati</div><div class="v">€ <span id="stIncasso">0</span></div></div>
+        <div class="stat"><div class="l">Ancora da incassare</div><div class="v">€ <span id="stDai">0</span></div></div>
+        <div class="stat"><div class="l">Posti occupati</div><div class="v"><span id="stOcc">0</span><small> su <span id="stTot">100</span></small></div></div>
+        <div class="stat"><div class="l">Posti liberi</div><div class="v" id="stLib">0</div></div>
+      </div>
+
+      <div class="work">
+        <div class="card mapcard">
+          <div class="legend" id="legend"></div>
+          <div class="stage"><div></div><span>PALCO</span></div>
+          <div class="mapwrap"><div class="map" id="map"></div></div>
+          <div class="hint">Clicca un posto per vederlo e cambiarlo</div>
+        </div>
+
+        <div class="card panel" id="panel">
+          <div class="empty" id="panelEmpty">Clicca un posto sulla pianta: qui potrai segnare se è prenotato, pagato o consegnato, il nome e chi l'ha invitato.</div>
+          <div id="panelBody" hidden style="display:flex;flex-direction:column;gap:16px">
+            <div class="ptitle"><h2 id="pTitle">Posto</h2><span id="pSub"></span></div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="q">Com'è questo posto?</div>
+              <div class="states" id="states"></div>
+            </div>
+            <div class="group">
+              <label>Nome <input id="fNome" placeholder="Nome e cognome" autocomplete="off"></label>
+              <label>Invitato da <input id="fInv" list="attoriList" placeholder="Attore" autocomplete="off"></label>
+              <label>Prezzo
+                <span id="pOmaggio" style="font-weight:500;color:var(--ink);padding-right:6px" hidden>Omaggio · € 0</span>
+                <span class="seg" id="prices"><button type="button" data-p="10">€ 10</button><button type="button" data-p="15">€ 15</button></span>
+              </label>
+            </div>
+            <div class="warn" id="pWarn" hidden>Ricordati di scegliere il prezzo.</div>
+            <datalist id="attoriList"></datalist>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="notes-h"><h2>Note</h2></div>
+        <div class="notes" id="notes"></div>
+      </div>
+    </section>
+
+    <section class="content" id="viewAttori" hidden>
+      <div class="view-h">
+        <h2>Spettatori per attore</h2>
+        <p>Chi ha invitato quante persone in questa serata, e quanto hanno pagato.</p>
+      </div>
+      <div class="actors" id="actors"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* =========================================================
+   1) INCOLLA QUI L'URL DELL'APP WEB DI GOOGLE APPS SCRIPT
+      (finisce con /exec). Se lo lasci vuoto il sito funziona
+      in "modalità prova", con i dati salvati solo sul computer.
+   ========================================================= */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwOjo5sINs7qcxppDKa4IQdgbNqtl2SJhGFHV87e_zu4R78xSjoH59D57DRII7kbwTfBQ/exec';
+
+/* Pianta ufficiale: fila e numero di posti (100 in tutto) */
+const FILE = [['A',9],['B',11],['C',12],['D',10],['E',11],['F',11],['G',7],['H',9],['I',9],['L',11]];
+const STATI = {
+  Libero:     {bg:'#FFFFFF', fg:'#1D1D1F', bd:'#C7C7CC'},
+  Prenotato:  {bg:'#FFE066', fg:'#4D3B00', bd:'#F0C800'},
+  Pagato:     {bg:'#248A3D', fg:'#FFFFFF', bd:'#248A3D'},
+  Consegnato: {bg:'#7A1E2C', fg:'#FFFFFF', bd:'#7A1E2C'},
+  Omaggio:    {bg:'#9CCBFF', fg:'#0B3A75', bd:'#6FB1FF'}
+};
+const ORDINE = ['Libero','Prenotato','Pagato','Consegnato','Omaggio'];
+const COLORI_NOTE = {giallo:'#FFF8D6', rosa:'#FFE9E6', azzurro:'#E6F2FF', verde:'#E8F7EC'};
+const SERATE_PROVA = [
+  {id:'S1', titolo:'Il Circo degli Scarti', quando:'Sabato 12 dicembre 2026 · ore 23:30', breve:'Sab 12 dic · 23:30'},
+  {id:'S2', titolo:'Il Circo degli Scarti', quando:'Domenica 13 dicembre 2026 · ore 18:00', breve:'Dom 13 dic · 18:00'}
+];
+const POLL_MS = 8000;
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+
+let D = {serate:[], posti:{}, attori:[], note:[], foglio:''};   // dati
+let ui = {serata:null, view:'sala', sel:null, q:''};
+let auth = {user:'', pw:''};
+const pendingSeat = {}, pendingNote = {}, timers = {};
+let pollTimer = null;
+const key = (s,p) => s + '|' + p;
+
+/* ---------- Collegamento al foglio ---------- */
+async function api(action, data){
+  if (!API_URL) return demoApi(action, data || {});
+  const res = await fetch(API_URL, {
+    method:'POST',
+    body: JSON.stringify(Object.assign({action, pw:auth.pw, user:auth.user}, data || {}))
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+function demoApi(action, data){
+  let db = store.get('biglietteria-prova');
+  if (!db){
+    db = {serate:SERATE_PROVA, posti:[], attori:[], note:[]};
+    SERATE_PROVA.forEach(s => FILE.forEach(([f,n]) => { for (let i=1;i<=n;i++) db.posti.push({s:s.id, p:f+i, stato:'Libero', nome:'', inv:'', prezzo:null}); }));
+  }
+  if (action === 'seat'){
+    const i = db.posti.findIndex(x => x.s === data.seat.s && x.p === data.seat.p);
+    if (i >= 0) db.posti[i] = data.seat;
+  } else if (action === 'note'){
+    const i = db.note.findIndex(x => x.id === data.note.id);
+    if (i >= 0) db.note[i] = data.note; else db.note.push(data.note);
+  } else if (action === 'deleteNote'){
+    db.note = db.note.filter(x => x.id !== data.id);
+  }
+  store.set('biglietteria-prova', db);
+  return Promise.resolve(Object.assign({ok:true, foglio:''}, action === 'load' ? db : {}));
+}
+
+/* ---------- Carica e unisci i dati ---------- */
+function merge(r){
+  D.serate = r.serate || [];
+  D.attori = r.attori || [];
+  D.foglio = r.foglio || '';
+  (r.posti || []).forEach(x => {
+    const k = key(x.s, x.p);
+    if (!pendingSeat[k]) D.posti[k] = {s:x.s, p:x.p, stato:x.stato || 'Libero', nome:x.nome || '', inv:x.inv || '', prezzo:(x.prezzo === null || x.prezzo === '' || x.prezzo === undefined) ? null : Number(x.prezzo)};
+  });
+  const incoming = {};
+  (r.note || []).forEach(n => { incoming[n.id] = n; });
+  const keep = D.note.filter(n => pendingNote[n.id] && !incoming[n.id]);
+  D.note = (r.note || []).map(n => pendingNote[n.id] ? (D.note.find(m => m.id === n.id) || n) : n).concat(keep);
+  if (!ui.serata || !D.serate.some(s => s.id === ui.serata)) ui.serata = D.serate[0] ? D.serate[0].id : null;
+}
+
+async function load(){
+  const r = await api('load');
+  if (!r.ok) throw new Error(r.error || 'errore');
+  merge(r);
+  return r;
+}
+
+function startPolling(){
+  clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    if (document.hidden) return;
+    try { await load(); if (!Object.keys(pendingSeat).length && !Object.keys(pendingNote).length) setSync('ok'); render(); }
+    catch(e){ setSync('error'); }
+  }, POLL_MS);
+}
+
+function setSync(state){
+  const el = $('sync');
+  el.className = 'sync' + (state === 'ok' ? '' : ' ' + state);
+  $('syncText').textContent = state === 'saving' ? 'Salvataggio…' : state === 'error' ? 'Non salvato: controllo la connessione' : 'Tutto salvato';
+}
+
+/* ---------- Posti ---------- */
+function seat(p){ return D.posti[key(ui.serata, p)] || {s:ui.serata, p, stato:'Libero', nome:'', inv:'', prezzo:null}; }
+
+function updateSeat(p, patch, subito){
+  const k = key(ui.serata, p);
+  D.posti[k] = Object.assign({}, seat(p), patch);
+  pendingSeat[k] = true;
+  setSync('saving');
+  clearTimeout(timers[k]);
+  timers[k] = setTimeout(() => saveSeat(k), subito ? 0 : 700);
+  render();
+}
+
+async function saveSeat(k){
+  const s = D.posti[k];
+  try {
+    const r = await api('seat', {seat:s});
+    if (!r.ok) throw new Error(r.error);
+    if (D.posti[k] === s) delete pendingSeat[k];
+    if (!Object.keys(pendingSeat).length && !Object.keys(pendingNote).length) setSync('ok');
+  } catch(e){
+    setSync('error');
+    clearTimeout(timers[k]);
+    timers[k] = setTimeout(() => saveSeat(k), 5000);
+  }
+}
+
+/* ---------- Note ---------- */
+function saveNote(n, subito){
+  pendingNote[n.id] = true;
+  setSync('saving');
+  clearTimeout(timers['n' + n.id]);
+  timers['n' + n.id] = setTimeout(async () => {
+    try {
+      const r = await api('note', {note:n});
+      if (!r.ok) throw new Error(r.error);
+      delete pendingNote[n.id];
+      if (!Object.keys(pendingSeat).length && !Object.keys(pendingNote).length) setSync('ok');
+    } catch(e){ setSync('error'); timers['n' + n.id] = setTimeout(() => saveNote(n, true), 5000); }
+  }, subito ? 0 : 800);
+}
+
+async function deleteNote(id){
+  D.note = D.note.filter(n => n.id !== id);
+  delete pendingNote[id];
+  render();
+  try { await api('deleteNote', {id}); } catch(e){ setSync('error'); }
+}
+
+/* ---------- Costruzione interfaccia ---------- */
+const seatBtns = {};
+function buildMap(){
+  const map = $('map');
+  FILE.forEach(([f, n]) => {
+    const row = document.createElement('div'); row.className = 'row';
+    const b = document.createElement('b'); b.textContent = f; row.appendChild(b);
+    for (let i = n; i >= 1; i--){
+      const id = f + i;
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'seat'; btn.textContent = i;
+      btn.addEventListener('click', () => { ui.sel = id; render(); if (window.innerWidth < 900) $('panel').scrollIntoView({behavior:'smooth', block:'start'}); });
+      seatBtns[id] = btn; row.appendChild(btn);
+    }
+    map.appendChild(row);
+  });
+
+  ORDINE.forEach(st => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'state'; b.dataset.st = st;
+    const sw = document.createElement('span'); sw.className = 'sw';
+    sw.style.background = STATI[st].bg; sw.style.borderColor = STATI[st].bd;
+    b.appendChild(sw); b.appendChild(document.createTextNode(st));
+    b.addEventListener('click', () => setStato(st));
+    $('states').appendChild(b);
+  });
+}
+
+function setStato(st){
+  const s = seat(ui.sel);
+  if (st === s.stato) return;
+  if (st === 'Libero'){
+    if ((s.nome || s.inv) && !confirm('Liberare il posto ' + ui.sel + '? Nome e "invitato da" verranno cancellati.')) return;
+    return updateSeat(ui.sel, {stato:'Libero', nome:'', inv:'', prezzo:null}, true);
+  }
+  const patch = {stato:st};
+  if (st === 'Omaggio') patch.prezzo = 0;
+  else if (s.stato === 'Omaggio') patch.prezzo = null;
+  updateSeat(ui.sel, patch, true);
+}
+
+/* ---------- Disegno ---------- */
+function render(){
+  renderSide();
+  const ser = D.serate.find(s => s.id === ui.serata);
+  $('titolo').textContent = ser ? ser.titolo : 'Il Circo degli Scarti';
+  $('quando').textContent = ser ? ser.quando : '';
+  if (D.foglio){ $('sheetLink').href = D.foglio; $('sheetLink').hidden = false; } else $('sheetLink').hidden = true;
+  $('viewSala').hidden = ui.view !== 'sala';
+  $('viewAttori').hidden = ui.view !== 'attori';
+  if (ui.view === 'sala'){ renderStats(); renderMap(); renderPanel(); renderNotes(); }
+  else renderActors();
+}
+
+function renderSide(){
+  const box = $('serate');
+  if (box.childElementCount !== D.serate.length || [...box.children].some((b, i) => b.dataset.id !== D.serate[i].id)){
+    box.textContent = '';
+    D.serate.forEach(s => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'nav'; b.dataset.id = s.id; b.textContent = s.breve || s.quando;
+      b.addEventListener('click', () => { ui.serata = s.id; ui.sel = null; render(); });
+      box.appendChild(b);
+    });
+  }
+  [...box.children].forEach(b => b.classList.toggle('on', b.dataset.id === ui.serata));
+  document.querySelectorAll('.nav[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === ui.view));
+}
+
+function seatsOfSerata(){
+  const out = [];
+  FILE.forEach(([f, n]) => { for (let i = 1; i <= n; i++) out.push(seat(f + i)); });
+  return out;
+}
+
+function renderStats(){
+  const all = seatsOfSerata();
+  const cnt = {}; ORDINE.forEach(s => cnt[s] = 0);
+  let inc = 0, dai = 0;
+  all.forEach(s => {
+    cnt[s.stato] = (cnt[s.stato] || 0) + 1;
+    if (s.stato === 'Pagato' || s.stato === 'Consegnato') inc += s.prezzo || 0;
+    if (s.stato === 'Prenotato') dai += s.prezzo || 0;
+  });
+  $('stIncasso').textContent = inc;
+  $('stDai').textContent = dai;
+  $('stOcc').textContent = all.length - cnt.Libero;
+  $('stTot').textContent = all.length;
+  $('stLib').textContent = cnt.Libero;
+
+  const lg = $('legend'); lg.textContent = '';
+  ORDINE.forEach(st => {
+    const c = document.createElement('div'); c.className = 'chip';
+    const sw = document.createElement('span'); sw.className = 'sw';
+    sw.style.background = STATI[st].bg; sw.style.borderColor = STATI[st].bd;
+    const t = document.createElement('span'); t.textContent = st + ' ';
+    const n = document.createElement('strong'); n.textContent = cnt[st];
+    c.append(sw, t, n); lg.appendChild(c);
+  });
+}
+
+function renderMap(){
+  const q = ui.q.trim().toLowerCase();
+  Object.keys(seatBtns).forEach(id => {
+    const s = seat(id), c = STATI[s.stato] || STATI.Libero, b = seatBtns[id];
+    b.style.background = c.bg; b.style.color = c.fg; b.style.borderColor = c.bd;
+    b.classList.toggle('sel', id === ui.sel);
+    const hit = q && (id.toLowerCase() === q || (s.nome || '').toLowerCase().includes(q) || (s.inv || '').toLowerCase().includes(q));
+    b.classList.toggle('match', !!hit && id !== ui.sel);
+    b.classList.toggle('dim', !!q && !hit);
+    const fila = id[0], num = id.slice(1);
+    b.setAttribute('aria-label', 'Fila ' + fila + ' posto ' + num + ', ' + s.stato + (s.nome ? ', ' + s.nome : ''));
+    b.title = id + ' · ' + s.stato + (s.nome ? ' · ' + s.nome : '') + (s.inv ? ' (invitato da ' + s.inv + ')' : '');
+  });
+}
+
+function renderPanel(){
+  const has = !!ui.sel;
+  $('panelEmpty').hidden = has;
+  $('panelBody').hidden = !has;
+  if (!has) return;
+  const s = seat(ui.sel);
+  $('pTitle').textContent = 'Posto ' + ui.sel;
+  $('pSub').textContent = 'Fila ' + ui.sel[0] + ' · n. ' + ui.sel.slice(1);
+  document.querySelectorAll('.state').forEach(b => b.classList.toggle('on', b.dataset.st === s.stato));
+  if (document.activeElement !== $('fNome')) $('fNome').value = s.nome || '';
+  if (document.activeElement !== $('fInv')) $('fInv').value = s.inv || '';
+  const om = s.stato === 'Omaggio';
+  $('pOmaggio').hidden = !om;
+  $('prices').hidden = om;
+  $('prices').querySelectorAll('button').forEach(b => b.classList.toggle('on', Number(b.dataset.p) === s.prezzo));
+  $('pWarn').hidden = !((s.stato === 'Prenotato' || s.stato === 'Pagato' || s.stato === 'Consegnato') && !s.prezzo);
+
+  const dl = $('attoriList');
+  if (dl.dataset.v !== D.attori.join('|')){
+    dl.textContent = '';
+    D.attori.forEach(a => { const o = document.createElement('option'); o.value = a; dl.appendChild(o); });
+    dl.dataset.v = D.attori.join('|');
+  }
+}
+
+function renderNotes(){
+  const box = $('notes');
+  const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.note : null;
+  if (focused && box.contains(document.activeElement)) {
+    // non ridisegnare mentre si scrive: aggiorna solo i colori
+    [...box.querySelectorAll('.note')].forEach(el => { const n = D.note.find(x => x.id === el.dataset.id); if (n) el.style.background = COLORI_NOTE[n.colore] || COLORI_NOTE.giallo; });
+    return;
+  }
+  box.textContent = '';
+  D.note.forEach(n => {
+    const el = document.createElement('div'); el.className = 'note'; el.dataset.id = n.id;
+    el.style.background = COLORI_NOTE[n.colore] || COLORI_NOTE.giallo;
+    const ta = document.createElement('textarea'); ta.value = n.testo || ''; ta.dataset.note = n.id;
+    ta.setAttribute('aria-label', 'Testo della nota'); ta.placeholder = 'Scrivi qui…';
+    const live = () => D.note.find(x => x.id === n.id) || n;
+    ta.addEventListener('input', () => { const m = live(); m.testo = ta.value; saveNote(m); });
+    const tools = document.createElement('div'); tools.className = 'note-tools';
+    const cols = document.createElement('div'); cols.className = 'colors';
+    Object.keys(COLORI_NOTE).forEach(c => {
+      const cb = document.createElement('button'); cb.type = 'button'; cb.style.background = COLORI_NOTE[c];
+      cb.setAttribute('aria-label', 'Colore ' + c);
+      cb.addEventListener('click', () => { const m = live(); m.colore = c; el.style.background = COLORI_NOTE[c]; saveNote(m, true); });
+      cols.appendChild(cb);
+    });
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = 'Elimina';
+    del.addEventListener('click', () => { if (!live().testo || confirm('Eliminare questa nota?')) deleteNote(n.id); });
+    tools.append(cols, del);
+    el.append(ta, tools); box.appendChild(el);
+  });
+  const add = document.createElement('button'); add.type = 'button'; add.className = 'addnote'; add.textContent = '+ Nuova nota';
+  add.addEventListener('click', () => {
+    const colori = Object.keys(COLORI_NOTE);
+    const n = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), testo:'', colore:colori[D.note.length % colori.length]};
+    D.note.push(n); saveNote(n, true); render();
+    const t = box.querySelector('textarea[data-note="' + n.id + '"]'); if (t) t.focus();
+  });
+  box.appendChild(add);
+}
+
+function renderActors(){
+  const g = {};
+  seatsOfSerata().forEach(s => {
+    if (s.stato === 'Libero') return;
+    const a = (s.inv || '').trim() || 'Nessuno indicato';
+    g[a] = g[a] || {n:0, om:0, inc:0, dai:0, posti:[]};
+    g[a].n++; g[a].posti.push(s.p);
+    if (s.stato === 'Omaggio') g[a].om++;
+    if (s.stato === 'Pagato' || s.stato === 'Consegnato') g[a].inc += s.prezzo || 0;
+    if (s.stato === 'Prenotato') g[a].dai += s.prezzo || 0;
+  });
+  const box = $('actors'); box.textContent = '';
+  const names = Object.keys(g).sort((x, y) => g[y].n - g[x].n);
+  if (!names.length){ const p = document.createElement('div'); p.className = 'empty'; p.textContent = 'Ancora nessun posto assegnato in questa serata.'; box.appendChild(p); return; }
+  names.forEach(a => {
+    const x = g[a];
+    const c = document.createElement('div'); c.className = 'card actor';
+    const h = document.createElement('h3'); h.textContent = a;
+    const nums = document.createElement('div'); nums.className = 'nums';
+    [['Persone', x.n], ['Incassato', '€ ' + x.inc], ['Da incassare', '€ ' + x.dai]].forEach(([l, v]) => {
+      const d = document.createElement('div');
+      const ll = document.createElement('div'); ll.className = 'l'; ll.textContent = l;
+      const vv = document.createElement('div'); vv.className = 'v'; vv.textContent = v;
+      d.append(ll, vv); nums.appendChild(d);
+    });
+    const pl = document.createElement('div'); pl.className = 'places';
+    pl.textContent = 'Posti: ' + x.posti.join(', ') + (x.om ? ' · di cui omaggi: ' + x.om : '');
+    c.append(h, nums, pl); box.appendChild(c);
+  });
+}
+
+/* ---------- Eventi ---------- */
+$('fNome').addEventListener('input', e => updateSeat(ui.sel, {nome:e.target.value}));
+$('fInv').addEventListener('input', e => updateSeat(ui.sel, {inv:e.target.value}));
+$('prices').querySelectorAll('button').forEach(b => b.addEventListener('click', () => updateSeat(ui.sel, {prezzo:Number(b.dataset.p)}, true)));
+document.querySelectorAll('.nav[data-view]').forEach(b => b.addEventListener('click', () => { ui.view = b.dataset.view; render(); }));
+$('q').addEventListener('input', e => { ui.q = e.target.value; render(); });
+$('logout').addEventListener('click', () => { store.del('biglietteria-accesso'); location.reload(); });
+window.addEventListener('beforeunload', e => { if (Object.keys(pendingSeat).length || Object.keys(pendingNote).length){ e.preventDefault(); e.returnValue = ''; } });
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  auth = {user:$('loginUser').value.trim(), pw:$('loginPw').value};
+  $('loginBtn').disabled = true; $('loginErr').textContent = '';
+  try {
+    await load();
+    store.set('biglietteria-accesso', auth);
+    enter();
+  } catch(err){
+    $('loginErr').textContent = String(err.message).includes('password') ? 'Password sbagliata.' : 'Non riesco a collegarmi. Controlla la connessione e riprova.';
+  } finally { $('loginBtn').disabled = false; }
+});
+
+function enter(){
+  $('login').hidden = true; $('app').hidden = false;
+  $('whoami').textContent = auth.user;
+  $('demoBar').hidden = !!API_URL;
+  setSync('ok'); render(); startPolling();
+}
+
+buildMap();
+(async () => {
+  const saved = store.get('biglietteria-accesso');
+  if (saved && saved.pw){
+    auth = saved;
+    try { await load(); enter(); return; } catch(e){ store.del('biglietteria-accesso'); }
+  }
+  if (!API_URL) $('loginPw').placeholder = 'In prova va bene qualsiasi';
+})();
+</script>
+</body>
+</html>
